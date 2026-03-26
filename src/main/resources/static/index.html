@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html >
+<head>
+    <title>Student Management System</title>
+
+    <style>
+        body {
+          font-family: Arial;
+          margin: 0;
+          background: linear-gradient(to right, #5D2CE0, #4B23B5);
+          color: white;
+        }
+
+        h1 {
+          text-align: center;
+          padding: 20px;
+        }
+
+        .container {
+          width: 90%;
+          max-width: 500px;
+          margin: auto;
+          background: rgba(255,255,255,0.2);
+          padding: 20px;
+          border-radius: 10px;
+        }
+
+        input {
+          width: 100%;
+          padding: 10px;
+          margin: 8px 0;
+          border: none;
+          border-radius: 5px;
+          box-sizing: border-box;
+        }
+
+        button {
+          width: 100%;
+          padding: 10px;
+          margin-top: 5px;
+          background: black;
+          color: white;
+          border: none;
+          border-radius: 5px;
+          cursor: pointer;
+        }
+
+        table {
+          width: 95%;
+          margin: 30px auto;
+          border-collapse: collapse;
+          background: white;
+          color: black;
+          display: none; /* hidden by default */
+        }
+
+        th, td {
+          padding: 10px;
+          border: 1px solid gray;
+          text-align: center;
+        }
+
+        .action-btn {
+          padding: 5px 10px;
+          margin: 2px;
+          cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Student Management System</h1>
+
+<div class="container">
+    <center><h3>Add Student</h3></center>
+
+    <input type="text" id="name" placeholder="Name">
+    <input type="number" id="age" placeholder="Age">
+    <input type="text" id="course" placeholder="Course">
+    <input type="email" id="email" placeholder="Email">
+    <input type="text" id="phone" placeholder="Phone">
+
+    <button onclick="addStudent()">Add Student</button>
+    <button onclick="showTable()">Show Student List</button>
+</div>
+
+<h2 id="listTitle" style="text-align:center; display:none;">Student List</h2>
+
+<table id="studentTable">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Age</th>
+        <th>Course</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+</table>
+<script>
+    function addStudent() {
+      const student = {
+        name: document.getElementById("name").value,
+        age: document.getElementById("age").value,
+        course: document.getElementById("course").value,
+        email: document.getElementById("email").value,
+        phone: document.getElementById("phone").value
+      };
+
+      fetch("http://localhost:8080/students", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(student)
+      })
+      .then(res => res.json())
+      .then(() => {
+        alert("Student Added");
+        showTable();
+      });
+    }
+
+    function showTable() {
+      document.getElementById("studentTable").style.display = "table";
+      document.getElementById("listTitle").style.display = "block";
+
+      fetch("http://localhost:8080/students")
+        .then(res => res.json())
+        .then(data => {
+          let rows = "";
+          data.forEach(s => {
+            rows += `
+              <tr>
+                <td>${s.id}</td>
+                <td>${s.name}</td>
+                <td>${s.age}</td>
+                <td>${s.course || ""}</td>
+                <td>${s.email || ""}</td>
+                <td>${s.phone || ""}</td>
+                <td>
+                  <button onclick="updateStudent(${s.id})">Update</button>
+                  <button onclick="deleteStudent(${s.id})">Delete</button>
+                </td>
+              </tr>
+            `;
+          });
+          document.getElementById("tableBody").innerHTML = rows;
+        });
+    }
+
+    function deleteStudent(id) {
+      fetch(`http://localhost:8080/students/${id}`, {
+        method: "DELETE"
+      }).then(() => showTable());
+    }
+
+    function updateStudent(id) {
+      const name = prompt("New Name:");
+      const age = prompt("New Age:");
+      const course = prompt("New Course:");
+      const email = prompt("New Email:");
+      const phone = prompt("New Phone:");
+
+      fetch(`http://localhost:8080/students/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name, age, course, email, phone })
+      }).then(() => showTable());
+    }
+
+    window.onload = function() {
+      showTable();
+    };
+</script>
+
+
+</body>
+</html>
